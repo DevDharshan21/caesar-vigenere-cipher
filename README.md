@@ -1,45 +1,62 @@
 # Caesar and Vigenere Cipher Tool
 
-A beginner Python project that demonstrates two classical ciphers. It can
-encrypt and decrypt messages, and it can try every possible Caesar shift.
+## Objective and scope
 
-## Features
+This beginner Python project demonstrates two historical substitution ciphers. It encrypts and decrypts text with a Caesar shift or a Vigenere keyword, lists every Caesar-shift candidate, and demonstrates a basic frequency attack against Vigenere. The attack assumes the key length is known or has been estimated separately.
 
-- Caesar cipher encryption and decryption
-- Brute-force list of all 26 Caesar shifts
-- Vigenere cipher encryption and decryption using a keyword
-- Preserves spaces and punctuation
+The project is for learning only. Caesar and Vigenere are not secure for protecting real information.
 
 ## Requirements
 
-- Python 3
+- Python 3.8 or later (standard library only)
+- No third-party packages are needed
 
-## How to run
+## Run the tools
 
-Open a terminal in this folder.
+Open PowerShell or a terminal in this folder.
 
-Run the Caesar tool:
+```text
+py cipher_tool.py
+py vigenere_tool.py
+```
 
-    py cipher_tool.py
+The Caesar tool asks for a message and a mode: `E` encrypts, `D` decrypts, and `B` prints all 26 possible Caesar decryptions. Enter any whole-number shift; positive and negative values wrap around the alphabet.
 
-Run the Vigenere tool:
+The Vigenere tool asks for a message and a mode: `E` encrypts, `D` decrypts, and `A` runs a frequency attack. For encryption and decryption, use a non-empty key containing ASCII letters A-Z only. For the attack, enter a positive key length to try.
 
-    py vigenere_tool.py
+## Examples
 
-Follow the prompts in the terminal.
+Caesar encryption with message `Hello, Z9!` and shift `3` gives `Khoor, C9!`. Decrypting with the same shift gives `Hello, Z9!`.
 
-## Example
+Vigenere encryption with message `ATTACK AT DAWN` and key `LEMON` gives `LXFOPV EF RNHR`. Decrypting that ciphertext with `LEMON` gives `ATTACK AT DAWN`.
 
-Vigenere encryption:
+For the Vigenere frequency attack, choose mode `A`, provide ciphertext and a key length such as `3`. The program splits letters into key-position columns and chooses a Caesar shift for each column by comparing letter counts with typical English frequencies. It prints an estimated key and plaintext.
 
-- Message: `ATTACK AT DAWN`
-- Keyword: `LEMON`
-- Result: `LXFOPV EF RNHR`
+## Input and character handling
 
-Decrypting `LXFOPV EF RNHR` with the keyword `LEMON` returns `ATTACK AT DAWN`.
+- Caesar shifts must be whole numbers; invalid menu choices and non-numeric shifts are rejected with a message.
+- Vigenere keys must be non-empty and contain only ASCII letters A-Z; invalid keys are rejected with a message.
+- ASCII uppercase and lowercase letters are encrypted while retaining their case.
+- Spaces, punctuation, digits, and non-ASCII characters are copied through unchanged and do not consume a Vigenere key letter.
+- Cipher functions can be imported without starting interactive prompts because each command-line entry point is protected by `if __name__ == "__main__"`.
 
-## Learning note
+## Frequency-attack limits
 
-These classical ciphers are useful for learning about encryption, but they are
-not secure for protecting real information. This project is for educational
-demonstration only.
+This is a simple educational frequency attack, not a guaranteed Vigenere solver. It needs a correct key length and works best with a long English message. A short message, text in another language, or a wrong key length can produce an incorrect key and unreadable plaintext. The demo illustrates that repeating-key Vigenere leaks statistical patterns; it does not implement Kasiski key-length estimation.
+
+## Run the tests
+
+The tests use Python's built-in `unittest` module:
+
+```text
+py -m unittest -v
+```
+
+The tests cover Caesar wraparound, case and punctuation handling, all 26 brute-force candidates, Vigenere round trips, invalid keys, and a frequency-attack example.
+
+## Files
+
+- `cipher_tool.py` — Caesar cipher and brute-force candidate listing
+- `vigenere_tool.py` — Vigenere cipher and frequency-analysis demonstration
+- `test_ciphers.py` — automated checks for the core functions
+- `README.md` — usage, examples, scope, and limitations
